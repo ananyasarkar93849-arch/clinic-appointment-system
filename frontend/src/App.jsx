@@ -1,17 +1,17 @@
 import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Preloader from "./components/Preloader";
-import Appointment from "./pages/Appointment";   // ✅ Notun import
+import Appointment from "./pages/Appointment";   
 import "./App.css";
 
 function App() {
   const [loading, setLoading] = useState(true);
 
   return (
-    <div className="app min-h-screen bg-[#F3ECE9]">   {/* ✅ bg color add */}
+    <div className="app min-h-screen bg-[#F3ECE9]">   
       {loading && <Preloader onFinish={() => setLoading(false)} />}
       <Navbar />
-      <Appointment />   {/* ✅ Purano comment er jaygay ei line */}
+      <Appointment />   
     </div>
   );
 }
