@@ -1,16 +1,17 @@
-require('dotenv').config();
+require('dotenv').config(); 
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
-app.use(express.json());
-
+app.use(cors()); 
+app.use(express.json()); 
+// ---------- Database connect ----------
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/sunrise_clinic';
 mongoose.connect(MONGO_URI)
   .then(() => console.log('✅ MongoDB Connected Successfully'))
   .catch(err => console.error('❌ MongoDB Connection Error:', err));
+
 
 const DEPARTMENTS = ['General', 'Cardiology', 'Dermatology', 'Pediatrics', 'Orthopedics'];
 
@@ -25,28 +26,34 @@ const appointmentSchema = new mongoose.Schema({
 
 const Appointment = mongoose.model('Appointment', appointmentSchema);
 
-
+// ---------- Password check ----------
 const requireAdmin = (req, res, next) => {
   const key = process.env.ADMIN_KEY;
   if (!key || req.get('x-admin-key') !== key) {
-    return res.status(401).json({ success: false, error: 'Unauthorized' });
+    return res.status(401).json({ success: false, error: 'Wrong password' });
   }
   next();
 };
 
 const fail = (res, error) => res.status(400).json({ success: false, error });
 
-
+// ---------- 1. Notun appointment save ----------
 app.post('/api/appointments', async (req, res) => {
   try {
-    const { name, phone, date, department, message } = req.body || {};
+    const { name, phone, date, department, message = '' } = req.body || {};
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
     if (typeof name !== 'string' || name.trim().length < 2) return fail(res, 'Name must be at least 2 characters');
-    if (!/^[0-9]{10}$/.test(phone)) return fail(res, 'Phone must be exactly 10 digits');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(res, 'Date is required');
+    if (typeof phone !== 'string' || !/^[0-9]{10}$/.test(phone)) return fail(res, 'Phone must be exactly 10 digits');
+    if (
+      typeof date !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      isNaN(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date
+    ) return fail(res, 'Please enter a valid date');
     if (date < today) return fail(res, 'Date cannot be in the past');
     if (!DEPARTMENTS.includes(department)) return fail(res, 'Please select a department');
+    if (typeof message !== 'string' || message.length > 500) return fail(res, 'Message must be under 500 characters');
 
     await Appointment.create({ name, phone, date, department, message });
     res.status(201).json({ success: true, message: 'Appointment booked successfully!' });
@@ -56,17 +63,18 @@ app.post('/api/appointments', async (req, res) => {
   }
 });
 
-// Sob appointment (admin)
+
 app.get('/api/appointments', requireAdmin, async (req, res) => {
   try {
     const appointments = await Appointment.find().sort({ createdAt: -1 });
     res.json({ success: true, data: appointments });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ success: false, error: 'Failed to fetch appointments' });
   }
 });
 
-// Mark as done (admin)
+
 app.patch('/api/appointments/:id/done', requireAdmin, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 'Invalid appointment id');
