@@ -119,3 +119,6 @@ Protected routes require the `x-admin-key` header.
 
 - **Claude (Anthropic):** backend validation, admin dashboard code, routing setup, deployment config, debugging and this README
 - **Template:** Vite React starter
+## AI Tools / Templates Used
+- Claude (AI assistant) for code help and explanations
+- Vite React starter template
