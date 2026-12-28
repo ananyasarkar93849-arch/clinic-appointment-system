@@ -3,13 +3,14 @@
 A full-stack **MERN (MongoDB, Express, React, Node.js)** web application for booking clinic appointments online, with a password-protected admin dashboard.
 
 **Live Demo:** _add link here_  
-**Admin Page:** _add link here_/admin
+**Admin Page:** (http://localhost:5173/admin)
 
 ---
 
 ## ✨ Features
 
 ### Patient Side
+- 🌅 Animated sunrise preloader
 - 📝 Appointment form with Name, Phone, Date, Department and Message
 - ✅ Validation on both frontend (React) and backend (Express)
 - 📅 Past dates are disabled
@@ -18,6 +19,7 @@ A full-stack **MERN (MongoDB, Express, React, Node.js)** web application for boo
 
 ### Admin Dashboard (`/admin`)
 - 🔐 Password protected, verified on the backend
+- 🔓 Unlock animation after successful login
 - 📊 Total, Pending, Completed and Today's Visits cards
 - 🔍 Search by name or phone
 - 🗂️ Filter by All, Pending or Done
@@ -47,7 +49,7 @@ clinic-appointment-system/
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/   # Navbar, Preloader
+│   │   ├── components/   # Navbar, Preloader, AdminLoader
 │   │   ├── pages/        # Appointment, Admin
 │   │   ├── App.jsx
 │   │   └── main.jsx
@@ -89,6 +91,8 @@ node server.js
 
 Runs on `http://localhost:5000`.
 
+> **MongoDB Atlas:** add your IP (or `0.0.0.0/0`) under **Network Access**, otherwise the database will not connect.
+
 ### 3. Frontend
 
 In a second terminal, from the project root:
@@ -117,8 +121,5 @@ Protected routes require the `x-admin-key` header.
 
 ## 🤖 AI Tools and Templates Used
 
-- **Claude (Anthropic):** backend validation, admin dashboard code, routing setup, deployment config, debugging and this README
+- **Claude (Anthropic):** backend validation, admin dashboard code, loading animations, routing setup, deployment config, debugging, code explanations and this README
 - **Template:** Vite React starter
-## AI Tools / Templates Used
-- Claude (AI assistant) for code help and explanations
-- Vite React starter template

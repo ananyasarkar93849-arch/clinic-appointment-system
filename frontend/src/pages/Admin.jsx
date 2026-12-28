@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import AdminLoader from '../components/AdminLoader';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const FILTERS = ['all', 'pending', 'done'];
@@ -18,6 +19,9 @@ export default function Admin() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [showLoader, setShowLoader] = useState(false); // login er porer animation
+
+  const handleLoaderFinish = useCallback(() => setShowLoader(false), []);
 
   const callApi = async (path, method = 'GET') => {
     const res = await fetch(API + path, { method, headers: { 'x-admin-key': password } });
@@ -31,7 +35,10 @@ export default function Admin() {
     setError('');
     setLoading(true);
     try {
-      setAppointments(await callApi('/api/appointments'));
+      const data = await callApi('/api/appointments');
+      // shudhu prothom bar login e animation, Refresh e na
+      if (appointments === null) setShowLoader(true);
+      setAppointments(data);
     } catch (err) {
       setError(err.message);
     }
@@ -55,6 +62,9 @@ export default function Admin() {
     setSearch('');
     setFilter('all');
   };
+
+  // ---------- Password thik hole animation ----------
+  if (showLoader) return <AdminLoader onFinish={handleLoaderFinish} />;
 
   // ---------- Login screen ----------
   if (appointments === null) {
@@ -81,7 +91,6 @@ export default function Admin() {
       </div>
     );
   }
-
 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const stats = [
