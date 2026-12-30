@@ -2,8 +2,9 @@
 
 A full-stack **MERN (MongoDB, Express, React, Node.js)** web application for booking clinic appointments online, with a password-protected admin dashboard.
 
-**Live Demo:** _add link here_  
-**Admin Page:** (http://localhost:5173/admin)
+**Live Demo:** https://sunrise-clinic-coral.vercel.app  
+**Admin Page:** https://sunrise-clinic-coral.vercel.app/admin  
+**Backend API:** https://sunrise-clinic-api.vercel.app
 
 ---
 
