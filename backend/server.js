@@ -1,17 +1,38 @@
-require('dotenv').config(); 
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-app.use(cors()); 
-app.use(express.json()); 
+app.use(cors());
+app.use(express.json());
+
 // ---------- Database connect ----------
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/sunrise_clinic';
-mongoose.connect(MONGO_URI)
-  .then(() => console.log('✅ MongoDB Connected Successfully'))
-  .catch(err => console.error('❌ MongoDB Connection Error:', err));
 
+let dbPromise = null;
+const connectDB = () => {
+  if (!dbPromise || mongoose.connection.readyState === 0) {
+    dbPromise = mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 10000 })
+      .then(() => console.log('✅ MongoDB Connected Successfully'))
+      .catch((err) => {
+        dbPromise = null; 
+        throw err;
+      });
+  }
+  return dbPromise;
+};
+
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('❌ MongoDB Connection Error:', error.message);
+    res.status(500).json({ success: false, error: 'Database connection failed' });
+  }
+});
 
 const DEPARTMENTS = ['General', 'Cardiology', 'Dermatology', 'Pediatrics', 'Orthopedics'];
 
@@ -37,7 +58,7 @@ const requireAdmin = (req, res, next) => {
 
 const fail = (res, error) => res.status(400).json({ success: false, error });
 
-// ---------- 1. Notun appointment save ----------
+// ---------- 1. new appointment save ----------
 app.post('/api/appointments', async (req, res) => {
   try {
     const { name, phone, date, department, message = '' } = req.body || {};
@@ -63,7 +84,7 @@ app.post('/api/appointments', async (req, res) => {
   }
 });
 
-
+// ---------- 2. all appointment (admin) ----------
 app.get('/api/appointments', requireAdmin, async (req, res) => {
   try {
     const appointments = await Appointment.find().sort({ createdAt: -1 });
@@ -74,7 +95,7 @@ app.get('/api/appointments', requireAdmin, async (req, res) => {
   }
 });
 
-
+// ---------- 3. Mark as done (admin) ----------
 app.patch('/api/appointments/:id/done', requireAdmin, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 'Invalid appointment id');
