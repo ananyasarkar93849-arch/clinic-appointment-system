@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import axios from 'axios';
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const Appointment = () => {
   const [formData, setFormData] = useState({
     name: '', phone: '', date: '', department: '', message: ''
@@ -49,7 +51,7 @@ const Appointment = () => {
     // --- API Call to Backend ---
     setIsSubmitting(true);
     try {
-      const response = await axios.post('http://localhost:5000/api/appointments', formData);
+      const response = await axios.post(`${API}/api/appointments`, formData);
       
       if (response.data.success) {
         setShowSuccess(true);
